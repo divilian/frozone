@@ -1,0 +1,31 @@
+MEETING NOTES (12/20/26)
+
+PROMPT CHANGES
+- Just do "contains" for the classifications in the prompt, axe the introduction line.
+- Keep the called out lines but change the phrasing. Maybe to (countered/addressed/rebuked) the (level/amount) of _______.
+- Clean any unclear wording.
+- The "ANSWER_START[10,3,4,8,4,8,7,3]ANSWER_END" formatting of the response must remain the same.
+- Put fewshot training into the prompt.
+- The prompt is called "Prompt.txt" in the labelingAndAnalysis directory.
+
+STORIES FROM THE DATA
+- Frobot and Coolbot are preceived roughly equally by our participants. On the other hand, all participants agreed that Hotbot was "Heating Up" the dialogue. [Main Theme 1]
+- Our analysis reveals the diffrerences between Frobot/Coolbot, the similarity of Frobot posts to existing counterspeech, and the effectivness of that counterspeech. [Main Theme 2]
+- Our analysis reveals how the posts of Frobot affect human participants and their productivity in the study. [Side Theme 1]
+- Our analysis reveals how Coolbot acts with and without a Frobot present in the chat. [Side Theme 2]
+- Our study has certain holes such as ___, ___, and ___. These can be addressed in future studies that do x,y, and z. [CYA]
+
+AI RANKING VALIDITY
+- Use Inter-user aggreement between AI as a validity metric.
+- Use our ranking of two chat logs and compare to AI rankings done after the prompt changes are done.
+
+ACTION ITEMS
+- (Recreate/Redo/Get) first analysis of surveys and put it in the github. If your up to it you may optionally include NLP analysis of logs. (Noah)
+- Fix up the prompt according to the notes in the "PROMPT CHANGES" section. (Stephen/Bethanie)
+- Rank the two logs we pick according to the "AI RANKING VALIDITY" section. (Everyone)
+- Get money for the models and hook it up. (Garrett)
+- Make the classes for the models. (Garrett)
+- Paper outline and shared doc in latex. (Stephen)
+
+DONE BY NEXT MEETING ON
+Jan 10 2:00pm
