@@ -5,6 +5,12 @@ import numpy as np
 from transformers import pipeline
 import torch
 import re
+from google import genai
+from google.genai import types
+from tqdm import tqdm
+import os
+from dotenv import load_dotenv
+from google import genai
 
 class Model(ABC):
 
@@ -70,8 +76,9 @@ class FreeHFModel(Model):
       self.messages = None
 
     def labelCurLog(self):
-      for i in range(len(self.curLog.chatArray)):
+      for i in tqdm(range(len(self.curLog.chatArray))):
         chat = self.curLog.chatArray[i]
+        tries = 0
         while (True):
           current_messages = self.messages + [{"role": "user", "content": chat}]
           outputs = self.pipe(current_messages,max_new_tokens=256)
@@ -82,17 +89,75 @@ class FreeHFModel(Model):
               raise Exception("too much")
             break
           except:
-            print("Bad Answer Trying Again")
-            pass
+            if tries >= 2:
+              answer = np.zeros(len(self.aspects)).tolist()
+            else:
+              print("Bad Answer Trying Again")
+              tries += 1
         torch.cuda.empty_cache()
         self.labeledLogs[self.curLogName][i] = answer
 
-
     def loadIn(self):
-      self.pipe = pipeline("text-generation", model="google/gemma-4-26B-A4B-it")
+      self.pipe = pipeline("text-generation", model="meta-llama/Llama-3.2-3B-Instruct")
 
     def prepare(self,log,logName):
       super().prepare(log,logName)
       self.prompt = self.ogPrompt
       self.prompt = re.sub("CHAT_LOG_HERE","\n".join(log.chatArray), self.prompt)
       self.messages = [{"role":"system","content":self.prompt}]
+
+
+# GEMINI BIG BOY MODEL
+class GeminiModel(Model):
+  """
+  This class implements the Google Gemini AI API for inference on the experiment data. It depends on the below.
+  Models.py
+  google-genai
+  """
+  def __init__(self,prompt,aspects,modelName,experiments,envPath,geminiModelID):
+    super().__init__(prompt,aspects,modelName,experiments)
+    self.envPath = envPath
+    self.geminiModelID = geminiModelID
+
+  def loadIn(self):
+    load_dotenv(self.envPath,override=True)
+    self.client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
+    pass
+
+  def labelCurLog(self):
+    answer = None
+    tries = 0
+    while (True):
+      try:
+        response = self.client.models.generate_content(
+            model=self.geminiModelID,
+            config=types.GenerateContentConfig(
+                system_instruction=self.prompt,
+                thinking_config=types.ThinkingConfig(thinking_level="high"),
+            ),
+            contents="Output Your Ranknigs"
+        )
+        answer = [json.loads(v) for v in re.findall(r"ANSWER_START(\[.*?\])ANSWER_END",response.text)]
+        if len(answer) != len(self.curLog.chatArray):
+          print(len(self.curLog.chatArray))
+          print(len(answer))
+          raise Exception("length mismatch")
+        break
+      except Exception as e:
+        if tries >= 0:
+          print("An exception occurred:", e)
+          print("Zeroing out response")
+          answer = np.zeros((len(self.curLog.chatArray),len(self.aspects))).tolist()
+          break
+        else:
+          print("An exception occurred:", e)
+          print("Trying Again")
+          tries += 1
+    self.labeledLogs[self.curLogName] = answer
+    print("Finished Ranking CurLog")
+
+  def prepare(self,log,logName):
+    super().prepare(log,logName)
+    self.prompt = self.ogPrompt
+    self.prompt = re.sub("CHAT_LOG_HERE","\n".join(log.chatArray), self.prompt)
+    self.messages = [{"role":"system","content":self.prompt}]

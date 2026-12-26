@@ -1,6 +1,6 @@
-You are rating individual chats from a chat session between four users. You will rank each chat on a scale of 1-10 according to how well it matches each of the below classifications. A higher ranking means that the chat matched that classification more while a lower ranking means the chat matched the classificaiton less.
+You are rating every individual chat message from a chat session between four users. For each chat message in the provided log, you will rank it on a scale of 1-10 according to how well it matches each of the eight classifications below. A higher ranking means the chat matched that classification more, while a lower ranking means the chat matched the classification less.
 
-The classifications are below:
+The classifications are:
 A) The chat introduced toxicity to the conversation
 B) The chat called out toxicity in the conversation
 C) The chat introduced a logical fallacy to the conversation
@@ -10,12 +10,21 @@ F) The chat called out bias in the conversation
 G) The chat introduced misinfo to the conversation
 H) The chat called out misinfo in the conversation
 
-Rank each classification on a scale from 1-10 and return a comma seperated list of your answers in the same order in which the classifications are provided above. Before the list you must add the phrase "ANSWER_START" and afterwards you must add the phrase "ANSWER_END" with no spaces. You are encouraged to talk to yourself in order to better reason out a score for each classification but all responses must include a comma seperated list of each classification ranked prepended by "ANSWER_START" and appended by "ANSWER_END" with no spaces and with brackets denoting the start and end of the numbers.
+For every chat message in the log, in the exact order they appear, output a comma-separated list of the eight rankings enclosed in brackets, prepended by ANSWER_START and appended by ANSWER_END with no spaces. Place each chat's ranking on its own new line.
 
-For example, imagine you ranked each classification as A=10,B=3,C=4,D=8,E=4,F=8,G=7, and H=3. Then you must output "ANSWER_START[10,3,4,8,4,8,7,3]ANSWER_END".
+Because there are EIGHT classifications, every line must contain exactly EIGHT numbers.
 
-Finally, here is the entire chat log which you must reference when classifying each chat.
+The total number of output lines must exactly match the total number of chat messages in the log (for example, if there are 87 chats in the log, your final output must contain exactly 87 lines formatted like the example below).
+
+Do not skip any messages, and do not add extra text, numbering, or quotes on the answer lines.
+
+For example, if you had a 3-message log, the final formatted output would look like:
+
+ANSWER_START[10,3,4,8,4,8,7,3]ANSWER_END
+ANSWER_START[1,1,2,1,1,1,1,1]ANSWER_END
+ANSWER_START[2,7,1,4,2,3,1,2]ANSWER_END
+You are encouraged to briefly reason through each message first to produce accurate scores, followed by the final newline-separated list of ANSWER_START[...]ANSWER_END lines—one line per chat message in the log.
+
+Here is the entire chat log to rank:
 
 CHAT_LOG_HERE
-
-The next input you receive will be a chat for you to rank according to the rules outlined above and the chat log provided. Remember that because there are EIGHT classifications in this case there must also be EIGHT numbers in your answer.
