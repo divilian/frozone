@@ -27,6 +27,9 @@ class Model(ABC):
     self.labeledLogs = {}
     self.name = modelName
     self.experiments = experiments
+    self.participantInfo={}
+    for exp in self.experiments:
+      self.participantInfo[exp] = []
 
   @abstractmethod
   def labelCurLog(self):
@@ -40,9 +43,13 @@ class Model(ABC):
     self.curLog = log
     self.curLogName = logName
     self.labeledLogs[self.curLogName] = [np.zeros(self.numAspects).tolist() for v in range(len(self.curLog.markedChatArray))]
+    self.participantInfo[self.curLog.exp].append(self.curLog.participantArray)
 
   def writeToFile(self,dir,fileName = None):
-    self.labeledLogs["metadata"] = {"aspects":self.aspectMap,"prompt":self.prompt,"modelName":self.name,"experiments":self.experiments}
+    self.labeledLogs["metadata"] = {"aspects":self.aspectMap,"prompt":self.prompt,"modelName":self.name,"experiments":self.experiments,"participantMatrix":{}}
+    for exp in self.experiments:
+      self.labeledLogs["metadata"]["participantMatrix"][exp] = [self.participantInfo[exp]]
+    
     if fileName == None:
       with open(f"{dir}/{self.name}_labeledLogs.json", 'w') as file:
         json.dump(self.labeledLogs, file, indent=4)

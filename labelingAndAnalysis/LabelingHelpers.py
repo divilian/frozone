@@ -25,19 +25,20 @@ def labelLogs(currentDirectory,experiments,models,fileFrame):
 # Not the cleanest way to to this but it works so whateva
 def combineJSON(currentDirectory,paths,fileName=None):
   maxKeys = 0
-  overall = {"metadata":{"models":[],"experiments":[],"aspects":{}}}
+  overall = {"metadata":{"models":[],"experiments":[],"aspects":{},"participantMats":{}}}
   for path in paths:
     with open(path, "r") as file:
       data = json.load(file)
 
-
     overall["metadata"]["aspects"][data["metadata"]["modelName"]] = data["metadata"]["aspects"]
+    overall["metadata"]["participantMats"][data["metadata"]["modelName"]] = {}
 
     overall[data["metadata"]["modelName"]] = {}
     overall["metadata"]["models"].append(data["metadata"]["modelName"])
 
     for exp in data["metadata"]["experiments"]:
       overall[data["metadata"]["modelName"]][exp] = []
+      overall["metadata"]["participantMats"][data["metadata"]["modelName"]][exp] = data["metadata"]["participantMatrix"][exp][0]
       if exp not in overall["metadata"]["experiments"]:
         overall["metadata"]["experiments"].append(exp)
 
