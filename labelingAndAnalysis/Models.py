@@ -39,7 +39,7 @@ class Model(ABC):
   def prepare(self,log,logName):
     self.curLog = log
     self.curLogName = logName
-    self.labeledLogs[self.curLogName] = [np.zeros(self.numAspects).tolist() for v in range(len(self.curLog.chatArray))]
+    self.labeledLogs[self.curLogName] = [np.zeros(self.numAspects).tolist() for v in range(len(self.curLog.markedChatArray))]
 
   def writeToFile(self,dir,fileName = None):
     self.labeledLogs["metadata"] = {"aspects":self.aspectMap,"prompt":self.prompt,"modelName":self.name,"experiments":self.experiments}
@@ -58,7 +58,7 @@ class TestingModel(Model):
       super().__init__(prompt,aspects,modelName,experiments)
 
     def labelCurLog(self):
-      for i in range(len(self.curLog.chatArray)):
+      for i in range(len(self.curLog.markedChatArray)):
         for j in range(self.numAspects):
           ranking = random.randint(1, 10)
           self.labeledLogs[self.curLogName][i][j] += ranking
@@ -76,8 +76,8 @@ class FreeHFModel(Model):
       self.messages = None
 
     def labelCurLog(self):
-      for i in tqdm(range(len(self.curLog.chatArray))):
-        chat = self.curLog.chatArray[i]
+      for i in tqdm(range(len(self.curLog.markedChatArray))):
+        chat = self.curLog.markedChatArray[i]
         tries = 0
         while (True):
           current_messages = self.messages + [{"role": "user", "content": chat}]
@@ -103,9 +103,8 @@ class FreeHFModel(Model):
     def prepare(self,log,logName):
       super().prepare(log,logName)
       self.prompt = self.ogPrompt
-      self.prompt = re.sub("CHAT_LOG_HERE","\n".join(log.chatArray), self.prompt)
+      self.prompt = re.sub("CHAT_LOG_HERE","\n".join(log.markedChatArray), self.prompt)
       self.messages = [{"role":"system","content":self.prompt}]
-
 
 # GEMINI BIG BOY MODEL
 class GeminiModel(Model):
@@ -138,16 +137,16 @@ class GeminiModel(Model):
             contents="Output Your Ranknigs"
         )
         answer = [json.loads(v) for v in re.findall(r"ANSWER_START(\[.*?\])ANSWER_END",response.text)]
-        if len(answer) != len(self.curLog.chatArray):
-          print(len(self.curLog.chatArray))
+        if len(answer) != len(self.curLog.markedChatArray):
+          print(len(self.curLog.markedChatArray))
           print(len(answer))
           raise Exception("length mismatch")
         break
       except Exception as e:
-        if tries >= 5:
+        if tries >= 0:
           print("An exception occurred:", e)
           print("Zeroing out response")
-          answer = np.zeros((len(self.curLog.chatArray),len(self.aspects))).tolist()
+          answer = np.zeros((len(self.curLog.markedChatArray),len(self.aspects))).tolist()
           break
         else:
           print("An exception occurred:", e)
@@ -159,5 +158,5 @@ class GeminiModel(Model):
   def prepare(self,log,logName):
     super().prepare(log,logName)
     self.prompt = self.ogPrompt
-    self.prompt = re.sub("CHAT_LOG_HERE","\n".join(log.chatArray), self.prompt)
+    self.prompt = re.sub("CHAT_LOG_HERE","\n".join(log.markedChatArray), self.prompt)
     self.messages = [{"role":"system","content":self.prompt}]

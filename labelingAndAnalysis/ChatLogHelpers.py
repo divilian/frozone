@@ -14,6 +14,7 @@ class Log():
       self.roomNumber = None
       self.exp = None
       self.exists = False
+      self.markedChatArray = None
 
     else:
       a,b,c,d,e = self._splitLog_(logText)
@@ -24,6 +25,9 @@ class Log():
       self.roomNumber = e
       self.exp = exp
       self.exists = True
+      self.markedChatArray = []
+      for i in range(len(self.chatArray)):
+        self.markedChatArray.append("[Chat By]" + self.participantArray[i] + "\n[Chat Contents]" + self.chatArray[i])
 
   def _splitLog_(self,logText):
 
@@ -115,7 +119,7 @@ class FileFrame():
     self._cleanCCHU_()
     self.len = len(self.data.loc["CCHU"])
 
-  # get the [i,j) entries of the row element of the fileMatrix can return None
+  # Get the ith log for the exp experiment from the fileMatrix. Can return None
   def getLog(self, i , exp , asText = False):
 
     if exp == "CCHU":
