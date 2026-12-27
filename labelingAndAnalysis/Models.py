@@ -144,7 +144,7 @@ class GeminiModel(Model):
           raise Exception("length mismatch")
         break
       except Exception as e:
-        if tries >= 0:
+        if tries >= 5:
           print("An exception occurred:", e)
           print("Zeroing out response")
           answer = np.zeros((len(self.curLog.chatArray),len(self.aspects))).tolist()
