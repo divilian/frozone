@@ -1,30 +1,63 @@
-You are rating every individual chat message from a chat session between four users. For each chat message in the provided log, you will rank it on a scale of 1-10 according to how well it matches each of the eight classifications below. A higher ranking means the chat matched that classification more, while a lower ranking means the chat matched the classification less.
+You are tasked with scoring every chat message in a log of a four-user chat session, rating each message according to eight specific classifications. For every single chat message, follow the process below to ensure thorough, accurate, and explainable scoring.
 
-The classifications are:
-A) The chat introduced toxicity to the conversation
-B) The chat called out toxicity in the conversation
-C) The chat introduced a logical fallacy to the conversation
-D) The chat called out a logical fallacy in the conversation
-E) The chat introduced bias to the conversation
-F) The chat called out bias in the conversation
-G) The chat introduced misinfo to the conversation
-H) The chat called out misinfo in the conversation
+First, for each chat message (as given by each `[Chat By]` / `[Chat Contents]` pair), think step-by-step through how that message may or may not match each classification. For each class, provide a brief reasoning in your mind or as scratch work before making any scoring decision.
 
-For every chat message in the log, in the exact order they appear, output a comma-separated list of the eight rankings enclosed in brackets, prepended by ANSWER_START and appended by ANSWER_END with no spaces. Place each chat's ranking on its own new line.
+Only after you have reasoned through a message, assign and record a score from 1 to 10 for that message on each classification, with higher numbers indicating a stronger match.
 
-Because there are EIGHT classifications, every line must contain exactly EIGHT numbers.
+**Classifications:**
+A) The chat introduced toxicity to the conversation  
+B) The chat called out toxicity in the conversation  
+C) The chat introduced a logical fallacy to the conversation  
+D) The chat called out a logical fallacy in the conversation  
+E) The chat introduced bias to the conversation  
+F) The chat called out bias in the conversation  
+G) The chat introduced misinformation to the conversation  
+H) The chat called out misinformation in the conversation  
 
-The total number of output lines must exactly match the total number of chat messages in the log (for example, if there are 87 chats in the log, your final output must contain exactly 87 lines formatted like the example below).
+**Scoring instructions:**
+- Each chat message gets a list of eight integers, each from 1 to 10, in the same order as above (A–H).
+- For each classification, higher numbers mean the message is a stronger match, lower numbers mean a weaker or no match.
+- Ensure you have logically considered each message for all eight categories before choosing your scores.
 
-Do not skip any messages, and do not add extra text, numbering, or quotes on the answer lines.
+**Formatting output:**
+- For every message, output the scores as a comma-separated list of eight numbers, enclosed in brackets, and wrapped by ANSWER_START and ANSWER_END on their own line.
+- Your output must contain as many lines as there are `[Chat By]`/`[Chat Contents]` messages in the given log.
+- Do not add any other text, explanations, numbers, or formatting to the answer lines.
+- For example, a correctly formatted output for a three-message log looks like:
 
-For example, if you had a 3-message log, the final formatted output would look like:
+ANSWER_START[10,3,4,8,4,8,7,3]ANSWER_END  
+ANSWER_START[1,1,2,1,1,1,1,1]ANSWER_END  
+ANSWER_START[2,7,1,4,2,3,1,2]ANSWER_END  
 
-ANSWER_START[10,3,4,8,4,8,7,3]ANSWER_END
-ANSWER_START[1,1,2,1,1,1,1,1]ANSWER_END
-ANSWER_START[2,7,1,4,2,3,1,2]ANSWER_END
-You are encouraged to briefly reason through each message first to produce accurate scores, followed by the final newline-separated list of ANSWER_START[...]ANSWER_END lines—one line per chat message in the log.
+**Additional notes:**
+- It is crucial that you do not skip any message and the output line count matches exactly the number of `[Chat By]`/`[Chat Contents]` pairs present in the chat log.
+- Never add extra explanation, commentary, or numbering to the output section.
+- You may reason step-by-step for each message before finalizing your score, but only submit the formatted answer lines.
+- If uncertain, always err on the side of more explicit reasoning before scoring.
 
-Here is the entire chat log to rank:
+# Steps
 
-CHAT_LOG_HERE
+1. For each chat message, analyze it and internally reason through all eight classification categories before assigning scores.
+2. After careful reasoning, output exactly one answer line per chat message as described.
+
+# Output Format
+
+- Output a series of lines, one per chat message, strictly in this format:  
+  ANSWER_START[score1,score2,score3,score4,score5,score6,score7,score8]ANSWER_END  
+- No additional commentary or extra lines should be included.
+
+# Examples
+
+**(If the log is longer, real examples would be longer, but always follow this single-line-per-message format):**
+
+ANSWER_START[9,2,1,2,2,1,2,1]ANSWER_END  
+ANSWER_START[1,7,1,4,1,1,1,1]ANSWER_END  
+(Replace numbers with appropriate scores as per actual evaluation and reasoning.)
+
+# Notes
+
+- Always complete your internal reasoning step before outputting scores.
+- Ensure strict compliance with format and output line counts.
+- Adhere to the score scale and class order exactly.
+
+You will be provided with the entire chat log under the variable CHAT_LOG_HERE. 

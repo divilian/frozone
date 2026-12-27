@@ -11,6 +11,7 @@ from tqdm import tqdm
 import os
 from dotenv import load_dotenv
 from google import genai
+from openai import OpenAI, OpenAIError
 
 class Model(ABC):
 
@@ -150,7 +151,7 @@ class GeminiModel(Model):
           raise Exception("length mismatch")
         break
       except Exception as e:
-        if tries >= 0:
+        if tries >= 5:
           print("An exception occurred:", e)
           print("Zeroing out response")
           answer = np.zeros((len(self.curLog.markedChatArray),len(self.aspects))).tolist()
@@ -166,4 +167,54 @@ class GeminiModel(Model):
     super().prepare(log,logName)
     self.prompt = self.ogPrompt
     self.prompt = re.sub("CHAT_LOG_HERE","\n".join(log.markedChatArray), self.prompt)
-    self.messages = [{"role":"system","content":self.prompt}]
+
+class OpenAIModel(Model):
+  """
+  This class implements the OpenAI API for inference on the experiment data using their GPT models. It depends on the below.
+  Models.py
+  openai
+  """
+  def __init__(self,prompt,aspects,modelName,experiments,envPath,openAIModelID):
+    super().__init__(prompt,aspects,modelName,experiments)
+    self.envPath = envPath
+    self.openAIModelID = openAIModelID
+
+  def loadIn(self):
+    load_dotenv(self.envPath,override=True)
+    self.client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+    pass
+
+  def labelCurLog(self):
+    answer = None
+    tries = 0
+    while (True):
+      try:
+        response = self.client.responses.create(
+            model=self.openAIModelID,
+            instructions=self.prompt,
+            reasoning={"effort": "high"},
+            input="Output Your Rankings",
+        )
+        answer = [json.loads(v) for v in re.findall(r"ANSWER_START(\[.*?\])ANSWER_END",response.output_text)]
+        if len(answer) != len(self.curLog.chatArray):
+          print(len(self.curLog.chatArray))
+          print(len(answer))
+          raise Exception("length mismatch")
+        break
+      except Exception as e:
+        if tries >= 5:
+          print("An exception occurred:", e)
+          print("Zeroing out response")
+          answer = np.zeros((len(self.curLog.chatArray),len(self.aspects))).tolist()
+          break
+        else:
+          print("An exception occurred:", e)
+          print("Trying Again")
+          tries += 1
+    self.labeledLogs[self.curLogName] = answer
+    print("Finished Ranking CurLog")
+
+  def prepare(self,log,logName):
+    super().prepare(log,logName)
+    self.prompt = self.ogPrompt
+    self.prompt = re.sub("CHAT_LOG_HERE","\n".join(log.markedChatArray), self.prompt)

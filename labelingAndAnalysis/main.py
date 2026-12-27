@@ -10,7 +10,7 @@ def main():
     prompt = f.read()
 
   # Edit here to change what the aspects are
-  aspects = ["intoToxic","addressedToxic","introFallacy","addressedFallacy","introBias","addressedBias","intoMisinfo","addressedMisinfo"]
+  aspects = ["introToxic","addressedToxic","introFallacy","addressedFallacy","introBias","addressedBias","introMisinfo","addressedMisinfo"]
 
   # Edit here to change the current directory
   pwd="/content/drive/MyDrive"
@@ -25,9 +25,10 @@ def main():
 
   # This is the most important part where you define what models are going to be used. All models should be defined in models.py and imported
   # The format here is modelName:Model
-  model1 = FreeHFModel(prompt,aspects,"HFmodel1",experiments)
-  model2 = FreeHFModel(prompt,aspects,"HFmodel2",experiments)
-  models = {"HFmodel1":model1,"HFmodel2":model2}
+  # TO_DO: Put in all the big boy models
+  model1 = OpenAIModel(prompt,aspects,"OpenAIModel",experiments,"/content/FrozoneEnv.env","gpt-6-luna")
+  model2 = GeminiModel(prompt,aspects,"GeminiModel",experiments,"/content/FrozoneEnv.env","gemini-3.5-flash-lite")
+  models = {"OpenAIModel":model1,"GeminiModel":model2}
 
   # Finally, this is where the actual work is done.
   data = FileFrame(dataDir,CCHUdir="CCHU",FCHUdir="FCHU")
