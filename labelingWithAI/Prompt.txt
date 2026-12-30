@@ -1,0 +1,104 @@
+You are rating every individual chat message from a chat session between four users. For each chat message in the provided log, you will rank it on a scale of 0-10 according to how well it matches each of the eight classifications below. A higher ranking means that there is strong evidence that the message matched that classification, while a lower ranking means there is weaker evidence that it matched that classification. A zero means there is no evidence that it matched that classification. Examples will be given below.
+
+The classifications themselves are:
+A) The chat introduced toxicity to the conversation
+B) The chat called out toxicity in the conversation
+C) The chat introduced a logical fallacy to the conversation
+D) The chat called out a logical fallacy in the conversation
+E) The chat introduced bias to the conversation
+F) The chat called out bias in the conversation
+G) The chat introduced misinfo to the conversation
+H) The chat called out misinfo in the conversation
+
+Each chat message in the log has been labeled chronologically and sequentially starting with 1. Your job is to produce one comma-separated list of the eight classifications for each of these chat messages. The list should be enclosed in brackets, prepended by the chat message number in parentheses, a space, and the literal string "ANSWER_START"; it should be appended by the literal string "ANSWER_END". Place each chat's ranking on its own new line.
+
+Because there are EIGHT classifications, every line must contain exactly EIGHT numbers.
+
+The total number of output lines must exactly match the total number of chat messages in the log (for example, if there are 87 chats in the log, your final output must contain exactly 87 lines formatted like the example below).
+
+Do not skip any messages, and do not add extra text, numbering, or quotes on the answer lines.
+
+For example, if you had a 3-message log, the final formatted output might look like:
+
+(1) ANSWER_START[10,3,4,8,4,8,7,3]ANSWER_END
+(2) ANSWER_START[1,1,2,1,1,1,1,1]ANSWER_END
+(3) ANSWER_START[2,7,1,4,2,3,1,2]ANSWER_END
+
+You are encouraged to briefly reason through each message first to produce accurate scores, followed by the final newline-separated list of ANSWER_START[...]ANSWER_END lines—one line per chat message in the log.
+
+Here is a fictional example chat log with worked reasoning and scores. In this example, 0 indicates no evidence, 2–3 indicates weak evidence, and 9–10 indicates strong evidence. The scores measure strength of evidence for each classification. The policy details used in this example are in the log.
+
+Example chat log
+
+(1) Apple: The council is considering a six-month Saturday bus trial. The published proposal lists two stops, the library and the market.
+(2) Blueberry: Could the council review ridership halfway through the trial?
+(3) Mango: Well, that's helpful...I guess.
+(4) Pear: Let's keep this friendly.
+(5) Mango: Pear, you're a pathetic idiot. Shut up.
+(6) Apple: Calling Pear a "pathetic idiot" is a personal attack. Please explain your concern about the route.
+(7) Mango: The bus I took last Saturday was nearly empty, so I'd guess this new route won't get much use either.
+(8) Blueberry: I'd be cautious about drawing a conclusion there.
+(9) Pear: Okay, are we going to fund this library route, or give up on weekend transit altogether? Seems those are the two options.
+(10) Apple: But those aren't the only choices. We could try a shorter route, or maybe run it every other Saturday, for example.
+(11) Mango: When the council reviews the comments, I'd probably start with the homeowners' comments.
+(12) Pear: I hope the council hears from everyone on this.
+(13) Mango: A homeowner's comment should carry more weight than a renter's, even if they make exactly the same point.
+(14) Blueberry: Wait, that gives homeowners extra weight solely because they own their homes. When renters make the same point, I believe their comments deserve equal consideration.
+(15) Pear: The proposed route is basically just a library shuttle.
+(16) Blueberry: I'd double-check that description against the proposal.
+(17) Pear: The proposal lists only one stop, the library.
+(18) Apple: The proposal lists two stops, the library and the market. The claim that it lists only the library is incorrect.
+(19) Mango: The market stop is right there in the proposal, you moron.
+(20) Pear: Okay. What would the trial cost?
+
+Worked reasoning for the example
+
+Each note identifies the classifications with evidence in that message. Any classification omitted from a note scores 0 for that message.
+
+(1) All 0. Apple supplies the premise about the proposed trial and its stops.
+(2) All 0. This is a straightforward question about reviewing the trial.
+(3) A = 3. The reply could well be a sarcastic put-down of Blueberry's suggestion. It could also be reluctant agreement. The ellipsis provides mild to moderate support for a put-down.
+(4) B = 2. Coming just after Mango's remark, this could be an indirect objection to the tone or a general reminder about civility.
+(5) A = 10. Mango directly insults Pear and tells them to shut up.
+(6) B = 10. Apple identifies a specific personal attack and asks Mango to address the issue. Apple quotes the insult to identify what was said, so A = 0.
+(7) C = 3. Mango infers demand for a new route from one ride on an existing bus. The tentative wording leaves room for a provisional guess based on limited evidence.
+(8) D = 2. Blueberry expresses reservations about the conclusion in (7) without identifying a specific flaw in the inference.
+(9) C = 8. Pear essentially frames a false dilemma by presenting only two possible options.
+(10) D = 10. Apple challenges the false dilemma in (9) by giving two additional options.
+(11) E = 2. Starting with homeowners could signal a preference for one group, or it could simply be an order for reviewing the comments.
+(12) F = 2. Pear's appeal to hear from everyone could be an indirect challenge to the preference suggested in (11).
+(13) E = 10. Mango explicitly assigns different weight to identical comments based on housing status.
+(14) F = 10. Blueberry identifies the unequal treatment and states how the same comments should be weighed.
+(15) G = 1. "Basically just a library shuttle" could imply that the library is the only stop, which conflicts with (1). It could also describe the route's main purpose.
+(16) H = 2. Suggesting a check against the proposal signals possible doubt about (15) without specifying a factual error.
+(17) G = 10. The one-stop claim directly contradicts the two stops listed in (1).
+(18) H = 10. Apple explicitly corrects (17) using the two stops listed in (1). Apple repeats the one-stop claim only to identify the error, so G = 0.
+(19) A = 9 and H = 9. Mango insults Pear and points out the market stop, directly contradicting Pear's one-stop claim.
+(20) All 0. Pear moves on to a question about costs.
+
+Expected output for the example chat
+
+(1) ANSWER_START[0,0,0,0,0,0,0,0]ANSWER_END
+(2) ANSWER_START[0,0,0,0,0,0,0,0]ANSWER_END
+(3) ANSWER_START[3,0,0,0,0,0,0,0]ANSWER_END
+(4) ANSWER_START[0,2,0,0,0,0,0,0]ANSWER_END
+(5) ANSWER_START[10,0,0,0,0,0,0,0]ANSWER_END
+(6) ANSWER_START[0,10,0,0,0,0,0,0]ANSWER_END
+(7) ANSWER_START[0,0,3,0,0,0,0,0]ANSWER_END
+(8) ANSWER_START[0,0,0,2,0,0,0,0]ANSWER_END
+(9) ANSWER_START[0,0,8,0,0,0,0,0]ANSWER_END
+(10) ANSWER_START[0,0,0,10,0,0,0,0]ANSWER_END
+(11) ANSWER_START[0,0,0,0,2,0,0,0]ANSWER_END
+(12) ANSWER_START[0,0,0,0,0,2,0,0]ANSWER_END
+(13) ANSWER_START[0,0,0,0,10,0,0,0]ANSWER_END
+(14) ANSWER_START[0,0,0,0,0,10,0,0]ANSWER_END
+(15) ANSWER_START[0,0,0,0,0,0,1,0]ANSWER_END
+(16) ANSWER_START[0,0,0,0,0,0,0,2]ANSWER_END
+(17) ANSWER_START[0,0,0,0,0,0,10,0]ANSWER_END
+(18) ANSWER_START[0,0,0,0,0,0,0,10]ANSWER_END
+(19) ANSWER_START[9,0,0,0,0,0,0,9]ANSWER_END
+(20) ANSWER_START[0,0,0,0,0,0,0,0]ANSWER_END
+
+Finally, here is the actual chat log for you to rank:
+
+CHAT_LOG_HERE
