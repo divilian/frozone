@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 from google import genai
 from openai import OpenAI, OpenAIError
 import anthropic
+import httpx2
 
 class Model(ABC):
 
@@ -223,6 +224,7 @@ class AnthropicModel(Model):
   This class implements the Anthropic API for experiment inference using Claude on the
   experiment data. It depends on the below:
   pip install anthropic
+  pip install httpx2
   Models.py
   """
   def __init__(self,prompt,aspects,modelName,experiments,envPath,anthropicModelID):
@@ -232,7 +234,7 @@ class AnthropicModel(Model):
 
   def loadIn(self):
     load_dotenv(self.envPath,override=True)
-    self.client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+    self.client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"], timeout = httpx2.Timeout(600))
 
   def labelCurLog(self):
     answer = None
