@@ -27,3 +27,25 @@ data/experiment_results/*
 data/Frozone_Data/*
 juypter_notebooks/data_analysis/.ipynb_checkpoints/*
 labelingWithAI/data/*
+
+# AI-related
+/AGENTS.md
+
+# LaTeX build artifacts for the Social Media + Society manuscript
+/prolific_paper/sms/*.aux
+/prolific_paper/sms/*.bbl
+/prolific_paper/sms/*.bcf
+/prolific_paper/sms/*.blg
+/prolific_paper/sms/*.fdb_latexmk
+/prolific_paper/sms/*.fls
+/prolific_paper/sms/*.log
+/prolific_paper/sms/*.out
+/prolific_paper/sms/*.run.xml
+/prolific_paper/sms/*.synctex.gz
+/prolific_paper/sms/*.toc
+/prolific_paper/sms/*.lof
+/prolific_paper/sms/*.lot
+/prolific_paper/sms/*.xdv
+/prolific_paper/sms/Frozone_SMS.pdf
+/prolific_paper/sms/Manuscript.pdf
+/prolific_paper/sms/title-page.pdf

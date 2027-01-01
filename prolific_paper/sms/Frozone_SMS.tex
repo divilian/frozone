@@ -1,0 +1,47 @@
+\documentclass[12pt,letterpaper]{article}
+
+% Social Media + Society submission guidelines:
+% https://journals.sagepub.com/author-instructions/SMS
+% Use an author-free filename for the review copy and submit the completed
+% title page separately. Keep identifying details out of the review files.
+\usepackage[margin=1in]{geometry}
+\usepackage{setspace}
+\usepackage{csquotes}
+% Add references.bib when adding citations. Use \textcite or \parencite.
+\IfFileExists{references.bib}{
+  \usepackage[backend=biber,style=apa]{biblatex}
+  \addbibresource{references.bib}
+}{}
+\usepackage[hidelinks,pdfauthor={}]{hyperref}
+
+\doublespacing
+\title{Can a Bot Help Us Disagree Better? Testing AI Mediation in Political Group Chats}
+\author{Author names withheld for peer review\\
+Institutional affiliations withheld\\
+Author email addresses withheld}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Frozone is an exceptionally compelling superhero character.
+\end{abstract}
+
+\noindent\textbf{Keywords:} political discussion, social media, AI mediation,
+large language models
+
+\input{introduction}
+\input{related}
+\input{methods}
+\input{results}
+\input{discussion}
+\input{conclusion}
+\ifdefined\printbibliography
+  \printbibliography[title={References}]
+\else
+  \input{references}
+\fi
+
+\end{document}
