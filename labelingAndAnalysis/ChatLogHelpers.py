@@ -27,21 +27,9 @@ class Log():
       self.exists = True
       self.markedChatArray = []
       for i in range(len(self.chatArray)):
-        self.markedChatArray.append("[Chat By]" + self.participantArray[i] + "\n[Chat Contents]" + self.chatArray[i])
+        self.markedChatArray.append("[Chat By]" + self.participantArray[i][1] + "\n[Chat Contents]" + self.chatArray[i])
 
   def _splitLog_(self,logText):
-
-    roomNumber = re.findall(r"(?<==== Room )\d+(?= ===)",logText)[0]
-    topic = re.findall(r"(?<=Topic: ).*" ,logText)[0]
-    temp = re.split("\n--- Messages ---\n",logText)[1]
-    rslt = re.split(r"\[\d+:\d+:\d+\].*(\(.*\)):",temp)[1:]
-    participantArray = []
-    chatArray = []
-    for i in range(len(rslt)):
-      if i % 2 == 0:
-        participantArray.append(re.sub(r"[()]","",rslt[i]))
-      else:
-        chatArray.append(rslt[i])
     temp = re.findall(r"^(?:User|Bots\s*—).*$",logText,re.MULTILINE)
     usersName = re.findall(r"^User:\s*([\w.-]+)",temp[0])[0]
     botNames = re.findall(r"(\w+):\s*(\w+)", temp[1])
@@ -50,6 +38,29 @@ class Log():
     participantMap[botNames[0][0]] = botNames[0][1]
     participantMap[botNames[1][0]] = botNames[1][1]
     participantMap[botNames[2][0]] = botNames[2][1]
+
+    roomNumber = re.findall(r"(?<==== Room )\d+(?= ===)",logText)[0]
+    topic = re.findall(r"(?<=Topic: ).*" ,logText)[0]
+    temp = re.split("\n--- Messages ---\n",logText)[1]
+    rslt = re.split(r"(\[\d+:\d+:\d+\]).*(\(.*\)):",temp)[1:]
+    participantArray = []
+    chatArray = []
+    tick = 1
+    pos = 1
+    for i in range(len(rslt)):
+      if tick == 1:
+        rslt[i + 2] = rslt[i] + rslt[i+2]
+      elif tick == 2:
+        participant = re.sub(r"[()]","",rslt[i])
+        if participant != "Initiatorbot":
+          participantArray.append((participant,participantMap[participant]))
+        else:
+          participantArray.append((participant,"watermelon"))
+      else:
+        chatArray.append(f"({pos}) " + rslt[i])
+        tick = 0
+        pos += 1
+      tick += 1
 
     return (participantMap,topic,chatArray,participantArray,roomNumber)
 
@@ -69,7 +80,7 @@ class Log():
     for i in range(len(self.participantArray)):
       if (self.participantArray[i] == 'User'):
         utteranceWithContext = [self.chatArray[i]]
-        participantsWithinContext = [self.participantArray[i]]
+        participantsWithinContext = [self.participantArray[i][1]]
         j = -1
         k = 1
         temp = contextWindow
@@ -77,8 +88,8 @@ class Log():
           if ((i+j) >= 0 and (i+j) < len(self.chatArray)) and ((i+k) >= 0 and (i+k) < len(self.chatArray)):
             utteranceWithContext.insert(0,self.chatArray[i+j])
             utteranceWithContext.append(self.chatArray[i+k])
-            participantsWithinContext.insert(0,self.participantArray[i+j])
-            participantsWithinContext.append(self.participantArray[i+k])
+            participantsWithinContext.insert(0,self.participantArray[i+j][1])
+            participantsWithinContext.append(self.participantArray[i+k][1])
             j -= 1
             k += 1
             temp -= 1
