@@ -1,0 +1,7 @@
+When an online political argument begins to heat up, can a well-timed reply from an undercover AI improve what happens next?
+
+Project Frozone puts that question to the test by deploying a specially-trained Large Language Model called "FroBot" to chat rooms with human participants. FroBot is fine-tuned to spot toxic speech, overgeneralization, misinformation, faulty reasoning, and other kinds of unproductive content. It looks for key moments when a tactful correction or a call for civility might help, aiming to improve the quality of the conversation for the "real" (human) participants.
+
+In this talk, I'll take you inside a controlled experiment in which human participants chatted (unknowingly) with FroBot and other kinds of trained AIs on political topics. The experiment's goal was to discover what kind of impact a FroBot might have on users: would they engage with a point they might otherwise have dismissed, scroll past the correction, or unleash their anger on the newcomer? The real question is whether a stealth AI can help people disagree better.
+
+vim:textwidth=9999
