@@ -6,7 +6,7 @@ def main():
 
   # Edit here to change the prompt
   prompt = None
-  with open("/content/Prompt.txt","r") as f:
+  with open("/content/PromptV2.txt","r") as f:
     prompt = f.read()
 
   # Edit here to change what the aspects are
@@ -26,9 +26,11 @@ def main():
   # This is the most important part where you define what models are going to be used. All models should be defined in models.py and imported
   # The format here is modelName:Model
   # TO_DO: Put in all the big boy models
-  model1 = OpenAIModel(prompt,aspects,"OpenAIModel",experiments,"/content/FrozoneEnv.env","gpt-6-luna")
-  model2 = GeminiModel(prompt,aspects,"GeminiModel",experiments,"/content/FrozoneEnv.env","gemini-3.5-flash-lite")
-  models = {"OpenAIModel":model1,"GeminiModel":model2}
+  envPath ="/content/FrozoneEnv.env"
+  model1 = OpenAIModel(prompt,aspects,"OpenAIModel",experiments,envPath,"gpt-6-luna")
+  model2 = GeminiModel(prompt,aspects,"GeminiModel",experiments,envPath,"gemini-3.5-flash-lite")
+  model3 = AnthropicModel(prompt,aspects,"AnthropicModel",experiments,envPath,"claude-opus-5-5")
+  models = {"OpenAIModel":model1,"GeminiModel":model2,"AnthropicModel":model3}
 
   # Finally, this is where the actual work is done.
   data = FileFrame(dataDir,CCHUdir="CCHU",FCHUdir="FCHU")

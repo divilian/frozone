@@ -12,6 +12,7 @@ import os
 from dotenv import load_dotenv
 from google import genai
 from openai import OpenAI, OpenAIError
+import anthropic
 
 class Model(ABC):
 
@@ -118,8 +119,8 @@ class FreeHFModel(Model):
 class GeminiModel(Model):
   """
   This class implements the Google Gemini AI API for inference on the experiment data. It depends on the below.
+  pip install google-genai
   Models.py
-  google-genai
   """
   def __init__(self,prompt,aspects,modelName,experiments,envPath,geminiModelID):
     super().__init__(prompt,aspects,modelName,experiments)
@@ -129,7 +130,6 @@ class GeminiModel(Model):
   def loadIn(self):
     load_dotenv(self.envPath,override=True)
     self.client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
-    pass
 
   def labelCurLog(self):
     answer = None
@@ -153,8 +153,8 @@ class GeminiModel(Model):
       except Exception as e:
         if tries >= 5:
           print("An exception occurred:", e)
-          print("Zeroing out response")
-          answer = np.zeros((len(self.curLog.markedChatArray),len(self.aspects))).tolist()
+          print("-1 out response")
+          answer = (np.zeros((len(self.curLog.chatArray),len(self.aspects))) - 1).tolist()
           break
         else:
           print("An exception occurred:", e)
@@ -171,8 +171,8 @@ class GeminiModel(Model):
 class OpenAIModel(Model):
   """
   This class implements the OpenAI API for inference on the experiment data using their GPT models. It depends on the below.
+  pip install openai
   Models.py
-  openai
   """
   def __init__(self,prompt,aspects,modelName,experiments,envPath,openAIModelID):
     super().__init__(prompt,aspects,modelName,experiments)
@@ -182,7 +182,6 @@ class OpenAIModel(Model):
   def loadIn(self):
     load_dotenv(self.envPath,override=True)
     self.client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
-    pass
 
   def labelCurLog(self):
     answer = None
@@ -204,8 +203,63 @@ class OpenAIModel(Model):
       except Exception as e:
         if tries >= 5:
           print("An exception occurred:", e)
-          print("Zeroing out response")
-          answer = np.zeros((len(self.curLog.chatArray),len(self.aspects))).tolist()
+          print("-1 out response")
+          answer = (np.zeros((len(self.curLog.chatArray),len(self.aspects))) - 1).tolist()
+          break
+        else:
+          print("An exception occurred:", e)
+          print("Trying Again")
+          tries += 1
+    self.labeledLogs[self.curLogName] = answer
+    print("Finished Ranking CurLog")
+
+  def prepare(self,log,logName):
+    super().prepare(log,logName)
+    self.prompt = self.ogPrompt
+    self.prompt = re.sub("CHAT_LOG_HERE","\n".join(log.markedChatArray), self.prompt)
+
+class AnthropicModel(Model):
+  """
+  This class implements the Anthropic API for experiment inference using Claude on the
+  experiment data. It depends on the below:
+  pip install anthropic
+  Models.py
+  """
+  def __init__(self,prompt,aspects,modelName,experiments,envPath,anthropicModelID):
+    super().__init__(prompt,aspects,modelName,experiments)
+    self.envPath = envPath
+    self.anthropicModelID = anthropicModelID
+
+  def loadIn(self):
+    load_dotenv(self.envPath,override=True)
+    self.client = anthropic.Anthropic(api_key=os.environ["ANTHROPIC_API_KEY"])
+
+  def labelCurLog(self):
+    answer = None
+    tries = 0
+    while (True):
+      try:
+        response = self.client.messages.create(
+            model=self.anthropicModelID,
+            max_tokens=25000,
+            system=self.prompt,
+            thinking={"type": "adaptive"},
+            output_config={"effort": "high"},
+            messages=[
+                {"role": "user", "content": "Output Your Rankings"}
+            ],
+        )
+        answer = [json.loads(v) for v in re.findall(r"ANSWER_START(\[.*?\])ANSWER_END",response.content[0]["text"])]
+        if len(answer) != len(self.curLog.chatArray):
+          print(len(self.curLog.chatArray))
+          print(len(answer))
+          raise Exception("length mismatch")
+        break
+      except Exception as e:
+        if tries >= 5:
+          print("An exception occurred:", e)
+          print("-1 out response")
+          answer = (np.zeros((len(self.curLog.chatArray),len(self.aspects))) - 1).tolist()
           break
         else:
           print("An exception occurred:", e)
