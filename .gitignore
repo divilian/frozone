@@ -26,3 +26,4 @@ detectors/.env
 data/experiment_results/*
 data/Frozone_Data/*
 juypter_notebooks/data_analysis/.ipynb_checkpoints/*
+labelingWithAI/data/*
