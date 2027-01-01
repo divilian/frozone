@@ -251,7 +251,8 @@ class AnthropicModel(Model):
                 {"role": "user", "content": "Output Your Rankings"}
             ],
         )
-        answer = [json.loads(v) for v in re.findall(r"ANSWER_START(\[.*?\])ANSWER_END",response.content[0]["text"])]
+        text = next(block.text for block in response.content if block.type == "text")
+        answer = [json.loads(v) for v in re.findall(r"ANSWER_START(\[.*?\])ANSWER_END",text)]
         if len(answer) != len(self.curLog.chatArray):
           print(len(self.curLog.chatArray))
           print(len(answer))
